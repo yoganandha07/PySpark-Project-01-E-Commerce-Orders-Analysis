@@ -1,6 +1,6 @@
-from pyspark.sql import SparkSession
+from pyspark.sql import (SparkSession, functions as F)
 
-from src import extract_data
+from src import extract_data, explore_data
 
 def main():
   #Create Spark Session
@@ -12,7 +12,9 @@ def main():
     )
 
   df = extract_data(spark, "data/Ecommerce_2000.csv")
-  print(df.show())
+  
+  #See data
+  explore_data(df)
   
   #Stop Session
   val = input("Press any key to stop session")
