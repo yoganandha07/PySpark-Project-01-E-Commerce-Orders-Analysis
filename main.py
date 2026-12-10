@@ -6,17 +6,22 @@ from src import (extract_data,
                  get_revenue_over_category,
                  get_top_customers_over_spend,
                  get_monthly_revenue,
-                 get_order_quantity_by_category
+                 get_order_quantity_by_category,
+                 save_all_reports
 )
 
 def main():
   #Create Spark Session
   spark = (
-        SparkSession.builder
-        .master("local[*]")
-        .appName("EcommSparkSession")
-        .getOrCreate()
+    SparkSession.builder
+    .appName("EcommSparkSession")
+    .master("local[*]")
+    .config(
+        "spark.hadoop.hadoop.home.dir",
+        r"C:\Hadoop\hadoop-3.4.2"
     )
+    .getOrCreate()
+)
 
   df = extract_data(spark, "data/Ecommerce_2000.csv")
   
@@ -33,11 +38,16 @@ def main():
   rev_over_category = get_revenue_over_category(cleaned_df)
   top_customers_rev = get_top_customers_over_spend(cleaned_df)
   monthly_revenue = get_monthly_revenue(cleaned_df)
-  order_quatity_by_category = get_order_quantity_by_category(cleaned_df)
+  order_quantity_by_category = get_order_quantity_by_category(cleaned_df)
   
-  revs = [total_revenue, rev_over_category, top_customers_rev, monthly_revenue, order_quatity_by_category]
-  for i in revs:
-    i.show()
+  reports = {
+    "total_revenue": total_revenue,
+    "category_wise_revenue": rev_over_category,
+    "customer_wise_revenue": top_customers_rev,
+    "monthly_revenue": monthly_revenue,
+    "quantity_wise_revenue": order_quantity_by_category
+  }
+  save_all_reports(reports)
   
   
   #Stop Session

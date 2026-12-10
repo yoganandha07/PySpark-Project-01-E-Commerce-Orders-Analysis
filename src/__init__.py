@@ -5,3 +5,4 @@ from .analysis import (
   get_top_customers_over_spend, get_monthly_revenue,
   get_order_quantity_by_category
 )
+from .load import (save_all_reports)
